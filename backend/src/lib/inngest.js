@@ -2,13 +2,13 @@
 import { Inngest } from "inngest";
 import { connectDB } from "./db.js";
 import User from "../models/User.js";
-import { upsertStreamUser } from "./stream.js"
+import { upsertStreamUser, deleteStreamUser } from "./stream.js";
 
 export const inngest = new Inngest({
     id: "gajendra-project-1"
 });
 
-// Sync user from Clerk to MongoDB
+// Sync Clerk user to MongoDB and Stream Chat
 const syncUser = inngest.createFunction(
     {
         id: "sync-user",
@@ -25,23 +25,32 @@ const syncUser = inngest.createFunction(
             image_url
         } = event.data;
 
-        const newUser = {
-            clerkId: id,
-            email: email_addresses[0]?.email_address,
-            name: `${first_name || ""} ${last_name || ""}`.trim(),
-            profileImage: image_url
-        };
+        const name = `${first_name || ""} ${last_name || ""}`.trim();
 
-        await User.create(newUser);
+        // Save or update user in MongoDB
+        const newUser = await User.findOneAndUpdate(
+            { clerkId: id },
+            {
+                clerkId: id,
+                email: email_addresses[0]?.email_address,
+                name,
+                profileImage: image_url
+            },
+            { new: true, upsert: true }
+        );
+
+        // Create or update user in Stream Chat
         await upsertStreamUser({
-            id: newUser.clerkId.toString(),
-            name: newUser.name,
-            image: newUser.profileImage
+            id: id,
+            name: name,
+            image: image_url
         });
+
+        console.log("User synced to MongoDB and Stream:", id);
     }
 );
 
-// Delete user from MongoDB
+// Delete user from MongoDB and Stream Chat
 const deleteUserFromDB = inngest.createFunction(
     {
         id: "delete-user-from-db",
@@ -53,7 +62,10 @@ const deleteUserFromDB = inngest.createFunction(
         const { id } = event.data;
 
         await User.deleteOne({ clerkId: id });
-        await deleteStreamUser(id.toString()); 
+
+        await deleteStreamUser(id);
+
+        console.log("User deleted from MongoDB and Stream:", id);
     }
 );
 
