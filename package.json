@@ -3,10 +3,12 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
-  "scripts": {
-    "build": "npm install --prefix backend && npm install --prefix frontend && npm run build --prefix frontend",
-    "start":"npm run start --prefix backend"
-  },
+ 
+"scripts": {
+  "build": "npm install --include=dev --prefix backend && npm install --include=dev --prefix frontend && npm run build --prefix frontend",
+  "start": "npm run start --prefix backend"
+},
+
   "repository": {
     "type": "git",
     "url": "git+https://github.com/gajendrayadav0703/Project1.0.git"

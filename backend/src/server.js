@@ -34,14 +34,6 @@ app.get("/books", (req, res) => {
     res.status(200).json({ message: "this is the books endpoint" });
 });
 
-// //make our app ready for deployment
-// if(ENV.NODE_ENV == "production"){
-//     app.use(express.static(path.join(__dirname,"frontend", "dist")));
-
-//     app.get("/{*any}" , (req,res) =>{
-//         res.sendFile(path.join(__dirname, "../frontend", "dist", "index.html"));
-//     })
-// }
 
 // Serve frontend in production
 if (ENV.NODE_ENV === "production") {
