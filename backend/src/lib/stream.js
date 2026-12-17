@@ -1,4 +1,4 @@
-
+import { StreamChat } from "stream-chat";
 import { StreamClient } from "@stream-io/node-sdk";
 import { ENV } from "./env.js";
 
@@ -9,7 +9,9 @@ if (!apiKey || !apiSecret) {
     throw new Error("STREAM_API_KEY or STREAM_API_SECRET is missing");
 }
 
-export const chatClient = new StreamClient(apiKey, apiSecret);
+export const streamClient = new StreamClient(apiKey, apiSecret); // will be used for video calls
+export const chatClient = new StreamClient(apiKey, apiSecret); // this is for chat features
+
 
 // Create or update a user on Stream
 export const upsertStreamUser = async (userData) => {

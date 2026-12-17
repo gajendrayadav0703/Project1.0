@@ -11,7 +11,7 @@
   "type": "module",
   "dependencies": {
     "@clerk/express": "^2.1.109",
-    "@stream-io/node-sdk": "^0.9.9",
+    "@stream-io/node-sdk": "^0.7.12",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
     "express": "^5.1.0",

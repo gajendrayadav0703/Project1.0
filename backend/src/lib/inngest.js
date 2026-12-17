@@ -45,7 +45,7 @@ const syncUser = inngest.createFunction(
             name: name,
             image: image_url
         });
-
+         // challenge: send a welcome email later
         console.log("User synced to MongoDB and Stream:", id);
     }
 );
