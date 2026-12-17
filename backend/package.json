@@ -10,6 +10,7 @@
   "keywords": [],
   "type": "module",
   "dependencies": {
+    "@clerk/express": "^2.1.109",
     "@stream-io/node-sdk": "^0.9.9",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
