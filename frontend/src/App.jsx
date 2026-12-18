@@ -18,9 +18,9 @@ function App() {
       <header>
         <Routes>
 
-        <Route path="/" element={ !isSignedIn ? <HomePage/> :<Navigate to={"/dashboard"}/> } />
-         <Route path="/dashboard" element={ !isSignedIn ? <DashboardPage/> :<Navigate to={"/"}/> } />
-        <Route path="/Problems" element={isSignedIn ? <ProblemsPage/> : <Navigate to={"/"}/>}/>
+        <Route path="/" element={ !isSignedIn ? <HomePage/> :<Navigate to="/dashboard" replace/> } />
+         <Route path="/dashboard" element={ !isSignedIn ? <DashboardPage/> :<Navigate to="/" replace/> } />
+        <Route path="/problems" element={isSignedIn ? <ProblemsPage/> : <Navigate to="/" replace/>}/>
 
 
 

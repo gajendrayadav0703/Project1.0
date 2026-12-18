@@ -22,12 +22,12 @@ const queryClient = new QueryClient()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
+     <ClerkProvider publishableKey={PUBLISHABLE_KEY}> 
     <BrowserRouter> 
     <QueryClientProvider client ={queryClient}>
-    <ClerkProvider publishableKey={PUBLISHABLE_KEY}> 
-    <App />
-    </ClerkProvider>
+     <App />
     </QueryClientProvider>
     </BrowserRouter>
+    </ClerkProvider>
   </StrictMode>,
 )
