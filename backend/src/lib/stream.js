@@ -10,7 +10,7 @@ if (!apiKey || !apiSecret) {
 }
 
 export const streamClient = new StreamClient(apiKey, apiSecret); // will be used for video calls
-export const chatClient = new StreamClient(apiKey, apiSecret); // this is for chat features
+export const chatClient = StreamChat.getInstance(apiKey, apiSecret); // this is for chat features
 
 
 // Create or update a user on Stream
