@@ -1,4 +1,5 @@
 import { chatClient, streamClient } from "../lib/stream.js";
+import User from "../models/User.js"
 import Session from "../models/Session.js";
 
 
@@ -138,6 +139,28 @@ export async function joinSession(req, res ){
         res.status(500).json({ message: "Internal server error" });
     }
 }  
+
+export const getPlatformStats = async (req, res) => {
+  try {
+    const [totalUsers, totalSessions, liveSessions] = await Promise.all([
+      User.countDocuments(),
+      Session.countDocuments(),
+      Session.countDocuments({ status: "active" }),
+    ]);
+
+    res.status(200).json({
+      totalUsers,
+      totalSessions,
+      liveSessions,
+    });
+  } catch (error) {
+    console.error("Error fetching platform stats:", error);
+    res.status(500).json({
+      message: "Failed to fetch platform statistics",
+    });
+  }
+};
+
 
 export async function endSession(req, res ){
     try{

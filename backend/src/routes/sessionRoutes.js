@@ -7,6 +7,7 @@ import {
     getMyRecentSessions,
     getSessionById,
     joinSession,
+    getPlatformStats,
 } from "../contollers/sessionController.js"
 
 const router = express.Router()
@@ -18,4 +19,5 @@ router.get("/my-recent", protectRoute, getMyRecentSessions)
 router.get("/:id", protectRoute, getSessionById)
 router.post("/:id/join", protectRoute, joinSession)
 router.post("/:id/join", protectRoute, endSession)
+router.get("/stats", getPlatformStats)
 export default router
