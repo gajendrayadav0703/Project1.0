@@ -3,7 +3,8 @@ import { useUser } from "@clerk/react";
 import { Route, Routes, Navigate } from "react-router";
 
 import HomePage from "./pages/HomePage";
-import ProblemsPage from "./pages/ProblemsPage";
+import ProblemsListPage from "./pages/ProblemsListPage";
+import ProblemPage from "./pages/ProblemsPage";
 import DashboardPage from "./pages/Dashboardpage";
 
 import { Toaster } from "react-hot-toast";
@@ -11,7 +12,6 @@ import { Toaster } from "react-hot-toast";
 function App() {
   const { isSignedIn, isLoaded } = useUser();
 
-  // Prevent flickering while Clerk loads
   if (!isLoaded) return null;
 
   return (
@@ -41,24 +41,24 @@ function App() {
           }
         />
 
-        {/* Problems page - default problem */}
+        {/* All problems listing page */}
         <Route
           path="/problems"
           element={
             isSignedIn ? (
-              <Navigate to="/problem/two-sum" replace />
+              <ProblemsListPage />
             ) : (
               <Navigate to="/" replace />
             )
           }
         />
 
-        {/* Dynamic problem route */}
+        {/* Individual problem description and code editor */}
         <Route
           path="/problem/:id"
           element={
             isSignedIn ? (
-              <ProblemsPage />
+              <ProblemPage />
             ) : (
               <Navigate to="/" replace />
             )
