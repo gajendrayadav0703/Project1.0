@@ -1,5 +1,6 @@
 import express from "express";
-import { protectRoute } from "../middleware/protectRoute.js"
+import { protectRoute } from "../middleware/protectRoute.js";
+
 import {
     createSession,
     endSession,
@@ -8,16 +9,21 @@ import {
     getSessionById,
     joinSession,
     getPlatformStats,
-} from "../contollers/sessionController.js"
+} from "../contollers/sessionController.js";
 
-const router = express.Router()
+const router = express.Router();
 
-router.post("/", protectRoute, createSession)
-router.get("/active", protectRoute, getActiveSessions)
-router.get("/my-recent", protectRoute, getMyRecentSessions)
+// Platform statistics - keep before /:id
+router.get("/stats", getPlatformStats);
 
-router.get("/:id", protectRoute, getSessionById)
-router.post("/:id/join", protectRoute, joinSession)
-router.post("/:id/join", protectRoute, endSession)
-router.get("/stats", getPlatformStats)
-export default router
+// Session routes
+router.post("/", protectRoute, createSession);
+router.get("/active", protectRoute, getActiveSessions);
+router.get("/my-recent", protectRoute, getMyRecentSessions);
+
+// Individual session routes
+router.get("/:id", protectRoute, getSessionById);
+router.post("/:id/join", protectRoute, joinSession);
+router.post("/:id/end", protectRoute, endSession);
+
+export default router;
