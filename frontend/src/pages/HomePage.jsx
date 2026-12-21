@@ -8,7 +8,7 @@ import {
   VideoIcon,
   ZapIcon,
 } from "lucide-react";
-import { SignInButton } from "@clerk/clerk-react";
+import { SignInButton } from "@clerk/react";
 import { useEffect, useState } from "react";
 
 function HomePage() {
@@ -23,7 +23,7 @@ useEffect(() => {
       );
 
       if (!response.ok) {
-        throw new Error("Failed to fetch stats");
+        throw new Error(`Failed to fetch stats:${response.status}`);
       }
 
       const data = await response.json();

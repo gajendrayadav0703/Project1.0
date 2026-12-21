@@ -16,7 +16,9 @@ function ProblemPage() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const [currentProblemId, setCurrentProblemId] = useState("two-sum");
+  const [currentProblemId, setCurrentProblemId] = useState(
+  id && PROBLEMS[id] ? id : "two-sum"
+);
   const [selectedLanguage, setSelectedLanguage] = useState("javascript");
   const [code, setCode] = useState(PROBLEMS[currentProblemId].starterCode.javascript);
   const [output, setOutput] = useState(null);
@@ -25,13 +27,22 @@ function ProblemPage() {
   const currentProblem = PROBLEMS[currentProblemId];
 
   // update problem when URL param changes
-  useEffect(() => {
-    if (id && PROBLEMS[id]) {
-      setCurrentProblemId(id);
-      setCode(PROBLEMS[id].starterCode[selectedLanguage]);
-      setOutput(null);
-    }
-  }, [id, selectedLanguage]);
+ useEffect(() => {
+  if (!id || !PROBLEMS[id]) {
+    navigate("/problem/two-sum", { replace: true });
+    return;
+  }
+
+  const problem = PROBLEMS[id];
+
+  setCurrentProblemId(id);
+  setCode(
+    problem.starterCode[selectedLanguage] ||
+    problem.starterCode.javascript
+  );
+  setOutput(null);
+
+}, [id, selectedLanguage, navigate]);
 
   const handleLanguageChange = (e) => {
     const newLang = e.target.value;

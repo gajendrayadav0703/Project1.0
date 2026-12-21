@@ -6,9 +6,9 @@ import { inngest , functions } from "./lib/inngest.js";
 import chatRoutes from "./routes/chatRoutes.js";
 import sessionRoutes from "./routes/sessionRoutes.js";
 import { serve } from "inngest/express";
-import dotenv from "dotenv";
+import "dotenv/config";
 import { ENV } from "./lib/env.js";
-dotenv.config();
+
 import { connectDB } from "./lib/db.js"
 import { fileURLToPath } from "url";
 import fs from "fs";
@@ -24,13 +24,18 @@ const frontendDist = path.join(projectRoot, "frontend", "dist");
 // middleware
 app.use(express.json());
 //credentials true meaning : server allows a browser to include cookies on request
-app.use(cors({origin:ENV.CLIENT_URL, credentials:true}));
+app.use(cors({
+    origin: "http://localhost:5173",
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"]
+}));
 app.use(clerkMiddleware()); // this adds auth field request object: req.auth()
  
 app.use("/api/inngest", serve({client: inngest, functions}));
 
 app.use("/api/chat", chatRoutes);
-app.use("/api/session", sessionRoutes);
+app.use("/api/sessions", sessionRoutes);
 app.get("/health", (req, res) => {
     res.status(200).json({ message: "api is up and running" });
 });
