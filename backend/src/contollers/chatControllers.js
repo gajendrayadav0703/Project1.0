@@ -1,18 +1,24 @@
-import { chatClient } from "../lib/stream.js"
-export async function getStreamToken(req, res){
-    try{
-        //use clerk id for stream(not mongoDb if ) => it shoukd matc the id we have in the dtream dashboard
-        const token = chatClient.createToken(req.user.clerkId)
+
+import { generateStreamToken } from "../lib/stream.js";
+
+export async function getStreamToken(req, res) {
+    try {
+        const clerkId = req.user.clerkId;
+
+        const token = generateStreamToken(clerkId);
+
         res.status(200).json({
             token,
-            userId: req.user.clerkId,
+            userId: clerkId,
             userName: req.user.name,
-            userImage: req.user.image
-        })
-    }
-    catch (error) {
-        console.log("Error in getStreamToken controller:",error.message);
-        res.status(500).json({message: "Internal Server Error"});
+            userImage: req.user.profileImage
+        });
 
+    } catch (error) {
+        console.error("Error in getStreamToken controller:", error);
+
+        res.status(500).json({
+            message: "Internal Server Error"
+        });
     }
 }

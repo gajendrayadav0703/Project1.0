@@ -1,4 +1,4 @@
-import { chatClient, streamClient } from "../lib/stream.js";
+import {  streamClient } from "../lib/stream.js";
 import User from "../models/User.js"
 import Session from "../models/Session.js";
 
@@ -30,14 +30,18 @@ export async function createSession(req, res ){
      });
 
      // chat messaging 
-      const channel = chatClient.channel("messaging", callId, {
-     name: `${problem} Session`,
-     created_by_id: clerkId,
-     members: [clerkId],
-     });
+     const channel = streamClient.chat.channel("messaging", callId);
 
-     await channel.create();
-     
+await channel.getOrCreate({
+    data: {
+        name: `${problem} Session`,
+        created_by_id: clerkId,
+        members: [
+            { user_id: clerkId }
+        ],
+    },
+});
+  
      res.status(201).json({session });
      
 
@@ -128,8 +132,16 @@ export async function joinSession(req, res ){
       session.participant = userId;
       await session.save();
 
-     const channel = chatClient.channel("messaging", session.callId);
-     await channel.addMembers([clerkId]);
+     const channel = streamClient.chat.channel(
+    "messaging",
+    session.callId
+);
+
+await channel.update({
+    add_members: [
+        { user_id: clerkId }
+    ],
+});
 
      res.status(200).json({session});   
 
@@ -189,8 +201,12 @@ export async function endSession(req, res ){
 
 
         // delete the chat channel
-        const channel = chatClient.channel("messaging", session.callId);
-        await channel.delete(); 
+        const channel = streamClient.chat.channel(
+    "messaging",
+    session.callId
+);
+
+await channel.delete();
 
         session.status = "completed";
         await session.save();
