@@ -6,6 +6,7 @@ import HomePage from "./pages/HomePage";
 import ProblemsListPage from "./pages/ProblemsListPage";
 import ProblemPage from "./pages/ProblemsPage";
 import DashboardPage from "./pages/Dashboardpage";
+import SessionPage from "./pages/SessionPage"
 
 import { Toaster } from "react-hot-toast";
 
@@ -59,6 +60,17 @@ function App() {
           element={
             isSignedIn ? (
               <ProblemPage />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
+
+        <Route
+          path="/session/:id"
+          element={
+            isSignedIn ? (
+              <SessionPage />
             ) : (
               <Navigate to="/" replace />
             )
