@@ -1,3 +1,6 @@
+
+import { useEffect, useState } from "react";
+import { useAuth } from "@clerk/react";
 import { Code2Icon, LoaderIcon, PlusIcon } from "lucide-react";
 import { PROBLEMS } from "../data/problems";
 
@@ -9,9 +12,86 @@ function CreateSessionModal({
   onCreateRoom,
   isCreating,
 }) {
+  const { getToken } = useAuth();
+
   const problems = Object.values(PROBLEMS);
 
+  const [importedProblems, setImportedProblems] = useState([]);
+  const [loadingProblems, setLoadingProblems] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const fetchImportedProblems = async () => {
+      try {
+        setLoadingProblems(true);
+
+        const token = await getToken();
+        const API_URL = import.meta.env.VITE_API_URL;
+
+        const response = await fetch(
+          `${API_URL}/problems/my-problems`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || "Failed to load imported problems");
+        }
+
+        setImportedProblems(data.problems || []);
+      } catch (error) {
+        console.error("Error loading imported problems:", error);
+      } finally {
+        setLoadingProblems(false);
+      }
+    };
+
+    fetchImportedProblems();
+  }, [isOpen, getToken]);
+
   if (!isOpen) return null;
+
+const handleProblemChange = (e) => {
+  const selectedValue = e.target.value;
+
+  if (selectedValue.startsWith("imported:")) {
+    const savedProblemId = selectedValue.replace("imported:", "");
+
+    const selectedProblem = importedProblems.find(
+      (p) => p.savedProblemId === savedProblemId
+    );
+
+    if (!selectedProblem) return;
+
+    setRoomConfig({
+      problem: selectedProblem.title,
+      difficulty: selectedProblem.difficulty,
+      importedProblemId: savedProblemId,
+    });
+  } else {
+    const selectedProblem = problems.find(
+      (p) => p.title === selectedValue
+    );
+
+    if (!selectedProblem) return;
+
+    setRoomConfig({
+      problem: selectedProblem.title,
+      difficulty: selectedProblem.difficulty,
+      importedProblemId: "",
+    });
+  }
+};
+
+  const selectedValue = roomConfig.importedProblemId
+    ? `imported:${roomConfig.importedProblemId}`
+    : roomConfig.problem;
 
   return (
     <div className="modal modal-open">
@@ -19,7 +99,6 @@ function CreateSessionModal({
         <h3 className="font-bold text-2xl mb-6">Create New Session</h3>
 
         <div className="space-y-8">
-          {/* PROBLEM SELECTION */}
           <div className="space-y-2">
             <label className="label">
               <span className="label-text font-semibold">Select Problem</span>
@@ -28,28 +107,40 @@ function CreateSessionModal({
 
             <select
               className="select w-full"
-              value={roomConfig.problem}
-              onChange={(e) => {
-                const selectedProblem = problems.find((p) => p.title === e.target.value);
-                setRoomConfig({
-                  difficulty: selectedProblem.difficulty,
-                  problem: e.target.value,
-                });
-              }}
+              value={selectedValue}
+              onChange={handleProblemChange}
             >
               <option value="" disabled>
                 Choose a coding problem...
               </option>
 
-              {problems.map((problem) => (
-                <option key={problem.id} value={problem.title}>
-                  {problem.title} ({problem.difficulty})
-                </option>
-              ))}
+              <optgroup label="Built-in Problems">
+                {problems.map((problem) => (
+                  <option key={problem.id} value={problem.title}>
+                    {problem.title} ({problem.difficulty})
+                  </option>
+                ))}
+              </optgroup>
+
+              <optgroup label="My Imported Problems">
+                {loadingProblems ? (
+                  <option disabled>Loading imported problems...</option>
+                ) : importedProblems.length > 0 ? (
+                  importedProblems.map((problem) => (
+                    <option
+                      key={problem._id}
+                      value={`imported:${problem.savedProblemId}`}
+                    >
+                      {problem.title} ({problem.difficulty})
+                    </option>
+                  ))
+                ) : (
+                  <option disabled>No imported problems available</option>
+                )}
+              </optgroup>
             </select>
           </div>
 
-          {/* ROOM SUMMARY */}
           {roomConfig.problem && (
             <div className="alert alert-success">
               <Code2Icon className="size-5" />
@@ -86,8 +177,10 @@ function CreateSessionModal({
           </button>
         </div>
       </div>
+
       <div className="modal-backdrop" onClick={onClose}></div>
     </div>
   );
 }
+
 export default CreateSessionModal;

@@ -28,6 +28,7 @@ function DashboardPage() {
       {
         problem: roomConfig.problem,
         difficulty: roomConfig.difficulty.toLowerCase(),
+         importedProblemId: roomConfig.importedProblemId || null,
       },
       {
         onSuccess: (data) => {

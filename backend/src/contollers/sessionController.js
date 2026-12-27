@@ -1,11 +1,12 @@
 import {  streamClient } from "../lib/stream.js";
 import User from "../models/User.js"
 import Session from "../models/Session.js";
+import SavedProblem from "../models/SavedProblem.js";
 
 
 export async function createSession(req, res ){    
   try{
-    const { problem, difficulty } = req.body;
+    const { problem, difficulty, importedProblemId } = req.body;
     const userId = req.user._id; 
     const clerkId = req.user.clerkId; 
     
@@ -13,12 +14,33 @@ export async function createSession(req, res ){
       return res.status(400).json({ message: "Problem and difficulty are required" });
     }
 
+    let savedProblem = null;
+
+if (importedProblemId) {
+  savedProblem = await SavedProblem.findOne({
+    _id: importedProblemId,
+    user: userId,
+  });
+
+  if (!savedProblem) {
+    return res.status(404).json({
+      message: "Imported problem not found or you do not have access to it",
+    });
+  }
+}
+
     // generate a unique call ID for stream video
     const callId = `session-${Date.now()}-${Math.random().toString(36).substring(7)}`;
 
      // create session in database
 
-    const session = await Session.create({problem, difficulty, callId, host:userId}); 
+    const session = await Session.create({
+  problem,
+  difficulty,
+  importedProblem: savedProblem ? savedProblem._id : null,
+  callId,
+  host: userId,
+});
 
     //create a stream video call 
      await streamClient.video.call("default", callId).getOrCreate({
@@ -89,8 +111,14 @@ export async function getSessionById(req, res ){
        const {id} = req.params;
 
        const session = await Session.findById(id)
-       .populate("host", "name profileImage email clerkId")
-       .populate("participant", "name profileImage email clerkId");
+  .populate("host", "name profileImage email clerkId")
+  .populate("participant", "name profileImage email clerkId")
+  .populate({
+    path: "importedProblem",
+    populate: {
+      path: "problem",
+    },
+  });
 
        if(!session){
         return res.status(404).json({message: "Session not found"});
