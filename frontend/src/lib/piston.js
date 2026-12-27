@@ -1,7 +1,7 @@
 
 // Piston API is a service for code execution
 
-const PISTON_API = "https://emkc.org/api/v2/piston";
+const PISTON_API = `${import.meta.env.VITE_API_URL}/execute`;
 
 const LANGUAGE_VERSIONS = {
   javascript: { language: "javascript", version: "18.15.0" },
@@ -15,7 +15,7 @@ const LANGUAGE_VERSIONS = {
  * @param {string} code - source code to execute
  * @returns {Promise<{success:boolean, output?:string, error?:string}>}
  */
-export async function executeCode(language, code) {
+export async function executeCode(language, code, input = "") {
   try {
     const languageConfig = LANGUAGE_VERSIONS[language];
 
@@ -26,7 +26,7 @@ export async function executeCode(language, code) {
       };
     }
 
-    const response = await fetch(`${PISTON_API}/execute`, {
+    const response = await fetch(PISTON_API, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -34,6 +34,7 @@ export async function executeCode(language, code) {
       body: JSON.stringify({
         language: languageConfig.language,
         version: languageConfig.version,
+        stdin: input,
         files: [
           {
             name: `main.${getFileExtension(language)}`,
@@ -53,20 +54,33 @@ export async function executeCode(language, code) {
     const data = await response.json();
 
     const output = data.run.output || "";
-    const stderr = data.run.stderr || "";
+const stderr = data.run.stderr || "";
+const signal = data.run.signal || null;
+const codeExit = data.run.code;
 
-    if (data.run.code !== 0 || stderr) {
-      return {
-        success: false,
-        output,
-        error: stderr || `Program exited with code ${data.run.code}`,
-      };
-    }
+if (data.run.status === "TO" || data.run.status === "TLE") {
+  return {
+    success: false,
+    verdict: "Time Limit Exceeded",
+    output,
+    error: "Your program exceeded the execution time limit.",
+  };
+}
 
-    return {
-      success: true,
-      output: output || "No output",
-    };
+if (codeExit !== 0 || stderr || signal) {
+  return {
+    success: false,
+    verdict: "Runtime Error",
+    output,
+    error: stderr || `Program exited with code ${codeExit}`,
+  };
+}
+
+return {
+  success: true,
+  verdict: "Executed",
+  output,
+};
 
   } catch (error) {
     return {

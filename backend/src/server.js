@@ -12,6 +12,7 @@ import { ENV } from "./lib/env.js";
 import { connectDB } from "./lib/db.js"
 import { fileURLToPath } from "url";
 import fs from "fs";
+import problemRoutes from "./routes/problemRoutes.js";
 
 const app = express();
 
@@ -36,6 +37,33 @@ app.use("/api/inngest", serve({client: inngest, functions}));
 
 app.use("/api/chat", chatRoutes);
 app.use("/api/sessions", sessionRoutes);
+app.use("/api/problems", problemRoutes);
+app.post("/api/execute", async (req, res) => {
+    try {
+        const response = await fetch(
+            `${process.env.PISTON_URL || "http://127.0.0.1:2000"}/api/v2/execute`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(req.body),
+            }
+        );
+
+        const data = await response.json();
+
+        return res.status(response.status).json(data);
+    } catch (error) {
+        console.error("Code execution error:", error);
+
+        return res.status(500).json({
+            message: "Failed to connect to the code execution server",
+        });
+    }
+});
+
+
 app.get("/health", (req, res) => {
     res.status(200).json({ message: "api is up and running" });
 });

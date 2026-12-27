@@ -1,5 +1,5 @@
 import { useUser } from "@clerk/react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { useEndSession, useJoinSession, useSessionById } from "../hooks/useSessions";
 import { PROBLEMS } from "../data/problems";
@@ -14,6 +14,7 @@ import OutputPanel from "../components/OutputPanel";
 import useStreamClient from "../hooks/useStreamClient";
 import { StreamCall, StreamVideo } from "@stream-io/video-react-sdk";
 import VideoCallUI from "../components/VideoCallUI";
+import { getStarterCode } from "../utils/starterCode";
 
 function SessionPage() {
   const navigate = useNavigate();
@@ -38,13 +39,31 @@ function SessionPage() {
     isParticipant
   );
 
-  // find the problem data based on session problem title
-  const problemData = session?.problem
-    ? Object.values(PROBLEMS).find((p) => p.title === session.problem)
-    : null;
+ // Get imported problem details or built-in problem details
+const importedProblem = session?.importedProblem;
 
-  const [selectedLanguage, setSelectedLanguage] = useState("javascript");
-  const [code, setCode] = useState(problemData?.starterCode?.[selectedLanguage] || "");
+const problemData = useMemo(() => {
+  const importedProblem = session?.importedProblem;
+
+  if (importedProblem) {
+    return {
+      ...importedProblem.problem,
+      description: importedProblem.customDetails?.description,
+      examples: importedProblem.customDetails?.examples || [],
+      constraints: importedProblem.customDetails?.constraints || [],
+      starterCode: importedProblem.customDetails?.starterCode || {},
+    };
+  }
+
+  return session?.problem
+    ? Object.values(PROBLEMS).find(
+        (p) => p.title === session.problem
+      )
+    : null;
+}, [session?.importedProblem, session?.problem]);
+
+ const [selectedLanguage, setSelectedLanguage] = useState("javascript");
+ const [code, setCode] = useState("");
 
   // auto-join session if user is not already a participant and not the host
   useEffect(() => {
@@ -64,20 +83,34 @@ function SessionPage() {
   }, [session, loadingSession, navigate]);
 
   // update code when problem loads or changes
-  useEffect(() => {
-    if (problemData?.starterCode?.[selectedLanguage]) {
-      setCode(problemData.starterCode[selectedLanguage]);
-    }
-  }, [problemData, selectedLanguage]);
+useEffect(() => {
+  if (!problemData) return;
 
-  const handleLanguageChange = (e) => {
-    const newLang = e.target.value;
-    setSelectedLanguage(newLang);
-    // use problem-specific starter code
-    const starterCode = problemData?.starterCode?.[newLang] || "";
-    setCode(starterCode);
-    setOutput(null);
-  };
+  const starterCode = session?.importedProblem
+    ? getStarterCode(
+        selectedLanguage,
+        problemData.starterCode?.[selectedLanguage]
+      )
+    : problemData.starterCode?.[selectedLanguage] || "";
+
+  setCode(starterCode);
+}, [problemData, selectedLanguage, session?.importedProblem]);
+
+const handleLanguageChange = (e) => {
+  const newLang = e.target.value;
+
+  setSelectedLanguage(newLang);
+
+  const starterCode = session?.importedProblem
+    ? getStarterCode(
+        newLang,
+        problemData?.starterCode?.[newLang]
+      )
+    : problemData?.starterCode?.[newLang] || "";
+
+  setCode(starterCode);
+  setOutput(null);
+};
 
   const handleRunCode = async () => {
     setIsRunning(true);

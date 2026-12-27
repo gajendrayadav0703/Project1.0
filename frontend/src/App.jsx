@@ -9,6 +9,9 @@ import DashboardPage from "./pages/Dashboardpage";
 import SessionPage from "./pages/SessionPage"
 
 import { Toaster } from "react-hot-toast";
+import ProblemImportTestPage from "./pages/ProblemImportTestPage";
+import ImportProblemsPage from "./pages/ImportProblemsPage";
+import ImportedProblemPage from "./pages/ImportedProblemPage";
 
 function App() {
   const { isSignedIn, isLoaded } = useUser();
@@ -29,6 +32,22 @@ function App() {
             )
           }
         />
+       {/*import problems */}
+        <Route
+       path="/import-problems"
+       element={
+        isSignedIn ? (
+            <ImportProblemsPage />
+        ) : (
+            <Navigate to="/" replace />
+        )
+      }
+      />
+
+        <Route
+       path="/imported-problem/:id"
+       element={isSignedIn ? <ImportedProblemPage /> : <Navigate to="/" replace />}
+      />
 
         {/* Dashboard */}
         <Route
@@ -53,6 +72,17 @@ function App() {
             )
           }
         />
+
+        <Route
+       path="/test-import"
+       element={
+        isSignedIn ? (
+            <ProblemImportTestPage />
+        ) : (
+            <Navigate to="/" replace />
+        )
+       }
+      />
 
         {/* Individual problem description and code editor */}
         <Route

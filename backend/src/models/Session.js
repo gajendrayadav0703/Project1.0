@@ -5,9 +5,16 @@ const sessionSchema = new mongoose.Schema({
         type: String,
         required: true,
     },
+
+    importedProblem: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "SavedProblem",
+    default: null,
+},
+
     difficulty:{
         type:String,
-        enum: ["easy","medium","hard"],
+        enum: ["easy","medium","hard","unknown"],
         required: true,
     },
     host: {
