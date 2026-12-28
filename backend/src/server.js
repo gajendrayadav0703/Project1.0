@@ -70,17 +70,7 @@ app.post("/api/execute", async (req, res) => {
 });
 
 
-        const data = await response.json();
-
-        return res.status(response.status).json(data);
-    } catch (error) {
-        console.error("Code execution error:", error);
-
-        return res.status(500).json({
-            message: "Failed to connect to the code execution server",
-        });
-    }
-});
+      
 
 
 app.get("/health", (req, res) => {
